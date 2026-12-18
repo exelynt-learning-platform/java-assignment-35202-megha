@@ -4,53 +4,78 @@ import java.util.Random;
 
 public class UtilityDemo {
 
+    // Constants
+    static final int STUDENTS = 3;
+    static final int MIN_BONUS = 1;
+    static final int MAX_BONUS = 10;
+
     public static void main(String[] args) {
 
-        // Scanner is used to accept user input
         Scanner sc = new Scanner(System.in);
-
-        System.out.print("Enter first student marks: ");
-        int marks1 = sc.nextInt();
-
-        System.out.print("Enter second student marks: ");
-        int marks2 = sc.nextInt();
-
-        System.out.print("Enter third student marks: ");
-        int marks3 = sc.nextInt();
-
-        // Random class generates bonus marks between 1 and 10
         Random random = new Random();
 
-        int bonus1 = random.nextInt(10) + 1;
-        int bonus2 = random.nextInt(10) + 1;
-        int bonus3 = random.nextInt(10) + 1;
+        int[] marks = new int[STUDENTS];
+        int[] bonus = new int[STUDENTS];
+        int[] finalMarks = new int[STUDENTS];
 
-        // Add bonus marks to original marks
-        int final1 = marks1 + bonus1;
-        int final2 = marks2 + bonus2;
-        int final3 = marks3 + bonus3;
+        // Accept marks using Scanner with validation
+        for (int i = 0; i < STUDENTS; i++) {
 
-        // Math class is used to calculate highest and lowest marks
-        int highest = Math.max(final1, Math.max(final2, final3));
-        int lowest = Math.min(final1, Math.min(final2, final3));
+            System.out.print("Enter marks for student " + (i + 1) + ": ");
+
+            while (true) {
+
+                if (sc.hasNextInt()) {
+                    marks[i] = sc.nextInt();
+
+                    if (marks[i] >= 0 && marks[i] <= 100) {
+                        break;
+                    } else {
+                        System.out.print("Enter marks between 0 and 100: ");
+                    }
+
+                } else {
+                    System.out.print("Invalid input! Enter a number: ");
+                    sc.next();
+                }
+            }
+        }
+
+        // Generate bonus marks and calculate final marks
+        for (int i = 0; i < STUDENTS; i++) {
+
+            // Random generates bonus marks between 1 and 10
+            bonus[i] = random.nextInt(MAX_BONUS) + MIN_BONUS;
+
+            finalMarks[i] = marks[i] + bonus[i];
+        }
+
+        // Find highest and lowest marks using Math class
+        int highest = finalMarks[0];
+        int lowest = finalMarks[0];
+        int total = 0;
+
+        for (int i = 0; i < STUDENTS; i++) {
+
+            highest = Math.max(highest, finalMarks[i]);
+            lowest = Math.min(lowest, finalMarks[i]);
+
+            total = total + finalMarks[i];
+        }
 
         // Calculate average marks
-        double average = (final1 + final2 + final3) / 3.0;
+        double average = (double) total / STUDENTS;
 
         // Display results
         System.out.println("\n----- Student Results -----");
 
-        System.out.println("Student 1 Original Marks: " + marks1);
-        System.out.println("Student 1 Bonus Marks: " + bonus1);
-        System.out.println("Student 1 Final Marks: " + final1);
+        for (int i = 0; i < STUDENTS; i++) {
 
-        System.out.println("\nStudent 2 Original Marks: " + marks2);
-        System.out.println("Student 2 Bonus Marks: " + bonus2);
-        System.out.println("Student 2 Final Marks: " + final2);
-
-        System.out.println("\nStudent 3 Original Marks: " + marks3);
-        System.out.println("Student 3 Bonus Marks: " + bonus3);
-        System.out.println("Student 3 Final Marks: " + final3);
+            System.out.println("\nStudent " + (i + 1));
+            System.out.println("Original Marks: " + marks[i]);
+            System.out.println("Bonus Marks: " + bonus[i]);
+            System.out.println("Final Marks: " + finalMarks[i]);
+        }
 
         System.out.println("\nHighest Marks: " + highest);
         System.out.println("Lowest Marks: " + lowest);

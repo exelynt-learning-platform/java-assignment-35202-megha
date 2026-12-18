@@ -3,129 +3,121 @@ import java.util.Scanner;
 import java.util.Random;
 import java.util.InputMismatchException;
 
-// Custom exception for invalid marks
-class InvalidMarksException extends Exception {
-
-    public InvalidMarksException(String message) {
-        super(message);
-    }
-}
-
 public class StudentGrades {
+
+    static final int MAX_MARKS = 100;
+    static final int BONUS_MAX = 10;
+    static final int DEFAULT_STUDENTS = 3;
+
+    // Method to validate marks
+    public static void validateMarks(int marks)
+            throws InvalidMarksException {
+
+        if (marks < 0 || marks > MAX_MARKS) {
+            throw new InvalidMarksException(
+                    "Marks must be between 0 and 100.");
+        }
+    }
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
         Random random = new Random();
 
-        int[] finalMarks = new int[3];
-        String[] names = new String[3];
+        String[] names = new String[DEFAULT_STUDENTS];
+        int[] finalMarks = new int[DEFAULT_STUDENTS];
 
         try {
 
-            // Accept details of three students
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < DEFAULT_STUDENTS; i++) {
 
                 System.out.print("\nEnter student name: ");
-                String name = sc.nextLine();
+                String name = sc.nextLine().trim().toLowerCase();
 
-                // Remove extra spaces and convert to lowercase
-                name = name.trim().toLowerCase();
-
-                // Capitalize first letter of each word
-                String[] words = name.split(" ");
+                // Format student name
+                String[] words = name.split("\\s+");
                 String formattedName = "";
 
                 for (String word : words) {
                     if (word.length() > 0) {
-                        formattedName = formattedName +
-                                word.substring(0, 1).toUpperCase() +
-                                word.substring(1) + " ";
+                        formattedName += word.substring(0, 1).toUpperCase()
+                                + word.substring(1) + " ";
                     }
                 }
 
                 names[i] = formattedName.trim();
 
                 boolean valid = false;
-                int marks = 0;
 
-                // Accept and validate marks
                 while (!valid) {
 
                     try {
 
                         System.out.print("Enter marks: ");
 
-                        int input = sc.nextInt();
-                        sc.nextLine();
+                        // Read marks as String
+                        String marksText = sc.nextLine();
 
-                        // Convert String into Integer and Double
-                        String marksText = String.valueOf(input);
+                        // Convert String into Integer
+                        int marks = Integer.parseInt(marksText);
 
-                        Integer marksObject = Integer.parseInt(marksText);
-                        Double doubleMarks = Double.parseDouble(marksText);
+                        // Validate marks using custom exception
+                        validateMarks(marks);
 
-                        // Autoboxing: primitive to wrapper object
-                        Integer box = input;
+                        // Autoboxing
+                        Integer boxedMarks = marks;
 
-                        // Unboxing: wrapper object to primitive
-                        int value = box;
+                        // Unboxing
+                        int originalMarks = boxedMarks;
 
-                        marks = value;
+                        // Generate bonus marks
+                        int bonus = random.nextInt(BONUS_MAX) + 1;
 
-                        // Throw custom exception for invalid marks
-                        if (marks < 0 || marks > 100) {
-                            throw new InvalidMarksException(
-                                    "Marks must be between 0 and 100.");
-                        }
+                        // Add bonus without exceeding maximum marks
+                        finalMarks[i] = Math.min(
+                                MAX_MARKS, originalMarks + bonus);
+
+                        System.out.println("Bonus Marks: " + bonus);
+                        System.out.println("Final Marks: " + finalMarks[i]);
 
                         valid = true;
 
                     }
-                    catch (InputMismatchException e) {
-                        System.out.println("Please enter numbers only.");
-                        sc.nextLine();
-                    }
                     catch (NumberFormatException e) {
-                        System.out.println("Invalid number format.");
+                        System.out.println("Please enter numbers only.");
                     }
                     catch (InvalidMarksException e) {
                         System.out.println(e.getMessage());
                     }
                     finally {
-                        System.out.println("Marks validation completed.");
+                        System.out.println("Marks checking completed.");
                     }
                 }
-
-                // Generate random bonus marks between 1 and 10
-                int bonus = random.nextInt(10) + 1;
-
-                // Calculate final marks using Math class
-                finalMarks[i] = Math.min(100, marks + bonus);
-
-                System.out.println("Bonus Marks: " + bonus);
-                System.out.println("Final Marks: " + finalMarks[i]);
             }
 
-            // Calculate highest, lowest and average marks
+            // Calculate highest, lowest and total marks
             int highest = finalMarks[0];
             int lowest = finalMarks[0];
             int total = 0;
 
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < DEFAULT_STUDENTS; i++) {
 
                 highest = Math.max(highest, finalMarks[i]);
                 lowest = Math.min(lowest, finalMarks[i]);
 
-                total = total + finalMarks[i];
+                total += finalMarks[i];
             }
 
-            double average = total / 3.0;
+            // Calculate average using Double wrapper class
+            String averageText = String.valueOf(
+                    total / (double) DEFAULT_STUDENTS);
 
-            // Display final student results
+            Double average = Double.parseDouble(averageText);
+
+            // Display student report
             System.out.println("\n===== STUDENT GRADE REPORT =====");
 
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < DEFAULT_STUDENTS; i++) {
                 System.out.println(names[i] + " : " + finalMarks[i]);
             }
 
@@ -134,8 +126,10 @@ public class StudentGrades {
             System.out.println("Average Marks: " + average);
 
         }
+        catch (InputMismatchException e) {
+            System.out.println("Invalid input. Please enter a number.");
+        }
         finally {
-
             // Finally block always executes
             System.out.println("\nProgram execution completed.");
             sc.close();
